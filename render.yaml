@@ -1,0 +1,28 @@
+# Render blueprint for Landed. One web service, no build step, no dependencies.
+# Set MODEL_API_KEY in the Render dashboard (it is never stored in this file).
+# Render supplies PORT itself and the server reads it from the environment.
+services:
+  - type: web
+    name: landed
+    runtime: node
+    plan: free
+    buildCommand: npm install --no-audit --no-fund
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MODEL_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://api.meta.ai/v1
+      - key: LLM_MODEL
+        value: muse-spark-1.3
+      # Public demo guard rails: how many model-backed runs per hour, and per-visitor pace.
+      - key: LLM_RUNS_PER_HOUR
+        value: "300"
+      - key: RATE_BURST
+        value: "6"
+      - key: RATE_REFILL_SECONDS
+        value: "10"

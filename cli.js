@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const { createResolver } = require('./src/tools/dns');
 const { diagnose } = require('./src/agent');
 const llm = require('./src/llm');
+const { sampleEnv } = require('./src/fixtures/samples');
 const { cleanDomainInput, isValidDomain } = require('./src/util');
 
 function usage(code) {
@@ -87,9 +88,12 @@ async function main() {
   const cfg = llm.loadConfig();
   const llmConfig = args.rulesOnly ? { ...cfg, apiKey: '' } : cfg;
   const log = (m) => { if (!args.json) process.stderr.write(m + '\n'); };
+  const sample = sampleEnv(domain);
+  if (sample) log('  sample domain: the DNS answers are canned, nothing is looked up');
   const report = await diagnose({
     inputs,
-    resolver: createResolver({}),
+    resolver: sample ? sample.resolver : createResolver({}),
+    fetchImpl: sample ? sample.fetchImpl : undefined,
     llmConfig,
     deadlineMs: 90000,
     signal: AbortSignal.timeout(90000),
@@ -99,6 +103,7 @@ async function main() {
     },
   });
 
+  if (sample) report.simulated = true;
   if (args.json) console.log(JSON.stringify(report, null, 2));
   else printReport(report);
   process.exit(report.findings.some((f) => f.severity === 'critical' && !f.symptom) ? 1 : 0);

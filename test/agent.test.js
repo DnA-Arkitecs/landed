@@ -196,8 +196,8 @@ test('reconcile: confidence cannot jump more than one step above the evidence, a
 
 test('reconcile removes em dashes from model text', () => {
   const base = { verdict: 'v', confidence: 'low', cause_category: 'config', findings: [], fix_order: [], recheck: [], could_not_read: [], steps: [] };
-  const r = reconcile({ verdict: 'The record is missing — so mail is filtered.' }, base, { model: 'm', steps: [], usage: {} });
-  assert.ok(!/[—–]/.test(r.verdict));
+  const r = reconcile({ verdict: 'The record is missing \u2014 so mail is filtered.' }, base, { model: 'm', steps: [], usage: {} });
+  assert.ok(!/[\u2014\u2013]/.test(r.verdict));
 });
 
 test('extractJson reads fenced, wrapped and nested JSON and rejects the rest', () => {

@@ -167,5 +167,5 @@ test('no text a user will read contains an em dash', async () => {
     ['pinecrestoutreach.example', { headers: sample('headers-gmail-dmarc-fail.txt') }],
     ['lanternpath.example', { bounce: sample('bounce-5.7.1.txt') }],
   ]) outputs.push(JSON.stringify(await runSample(domain, inputs)));
-  assert.ok(!/[—–]/.test(outputs.join('')));
+  assert.ok(!/[\u2014\u2013]/.test(outputs.join('')));
 });

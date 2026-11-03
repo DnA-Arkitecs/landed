@@ -119,7 +119,7 @@ async function completePlan(toolkit, inputs, signal, note) {
 // ---------- Reconciling the model's report with the evidence ----------
 
 const LEVEL = { low: 0, medium: 1, high: 2 };
-const sanitize = (s) => String(s == null ? '' : s).replace(/\s*[—–]\s*/g, ', ').trim();
+const sanitize = (s) => String(s == null ? '' : s).replace(/\s*[\u2014\u2013]\s*/g, ', ').trim();
 
 // The verdict is meant to be one plain sentence. If the model rambles, keep the first sentence.
 function shortenVerdict(text, max = 420) {
