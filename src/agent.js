@@ -257,7 +257,7 @@ async function runModelLoop(cfg, toolkit, inputs, ctx) {
 
     if (calls.length && !nudged) {
       const text = typeof msg.content === 'string' ? msg.content.trim() : '';
-      if (text) emit({ type: 'note', text: truncate(text, 300) });
+      if (text) emit({ type: 'note', text: sanitize(truncate(text, 300)) });
       messages.push({ role: 'assistant', content: msg.content || '', tool_calls: cleanToolCalls(calls) });
       const results = await Promise.all(calls.map(async (c, i) => {
         if (i >= MAX_CALLS_PER_ROUND || totalCalls + i >= MAX_CALLS_TOTAL) {

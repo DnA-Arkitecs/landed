@@ -194,6 +194,11 @@ render.yaml          Render blueprint
 
 MIT. See [LICENSE](LICENSE).
 
+## Verified on the real Meta Model API (Nov 3, 2026)
+
+- `github.com`, live DNS: agent mode on `muse-spark-1.3`, 6 checks, 2 model calls, 6,360 tokens in and 1,580 out, 16 seconds. At the reported list price ($1.25 per million tokens in, $4.25 out) that is about 1.5 cents a run.
+- The "Microsoft 365 inbox junked it" sample: the model read the headers, found the sending IP, and on its own followed it to reverse DNS and the IP block lists before writing the verdict.
+
 ## About the builder
 
-BUILDER_SECTION_HERE
+Built by Richman Chea. He built and runs the outbound system that has booked 2,447 meetings for 14 financial advisors since October 2025 (booked, not held). He founded Operator Pipeline, which books meetings for financial advisors with people who changed jobs and left a 401(k) behind. In October 2026 he stood up a sending fleet of 40 mailboxes on 20 domains, all passing SPF, DKIM and DMARC. Landed was built by directing AI coding agents.
