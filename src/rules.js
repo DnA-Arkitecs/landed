@@ -878,6 +878,7 @@ function recheckList(findings) {
 function buildReport(ev, extra = {}) {
   const findings = analyze(ev);
   return {
+    domain: ev.domain,
     verdict: buildVerdict(ev, findings),
     confidence: pickConfidence(ev, findings),
     cause_category: pickCategory(findings),

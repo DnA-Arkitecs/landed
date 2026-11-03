@@ -10,6 +10,6 @@ rejected it. The response from the remote server was:
 d2e1a72fcca58-7a1b2c3d4e5fsi1234567pfg.123 - gsmtp
 
 ----- Original message -----
-From: Riley Park <riley@lanternpath.net>
+From: Riley Park <riley@lanternpath.example>
 To: casey@example.org
 Subject: A quick idea for your team

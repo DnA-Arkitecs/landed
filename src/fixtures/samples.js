@@ -11,26 +11,26 @@ const KEY_2048 = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAn3G0dJ2CWTZcT83iJK
 
 const GOOGLE_MX = ['1 aspmx.l.google.com.', '5 alt1.aspmx.l.google.com.', '5 alt2.aspmx.l.google.com.', '10 alt3.aspmx.l.google.com.'];
 
-// brightloopmail.com: a new domain on Microsoft 365, SPF does not list the sending IP, no DKIM,
+// brightloopmail.example: a new domain on Microsoft 365, SPF does not list the sending IP, no DKIM,
 // DMARC is p=none, the sending IP has no reverse DNS and is on SpamCop.
 const BRIGHTLOOP = {
-  'TXT brightloopmail.com': ['v=spf1 include:spf.protection.outlook.com ~all', 'MS=ms41820377'],
-  'MX brightloopmail.com': ['0 brightloopmail-com.mail.protection.outlook.com.'],
-  'A brightloopmail.com': ['203.0.113.10'],
+  'TXT brightloopmail.example': ['v=spf1 include:spf.protection.outlook.com ~all', 'MS=ms41820377'],
+  'MX brightloopmail.example': ['0 brightloopmail-example.mail.protection.outlook.com.'],
+  'A brightloopmail.example': ['203.0.113.10'],
   'TXT spf.protection.outlook.com': ['v=spf1 ip4:40.92.0.0/15 ip4:40.107.0.0/16 ip4:52.100.0.0/14 ip4:104.47.0.0/17 ip6:2a01:111:f400::/48 -all'],
-  'TXT _dmarc.brightloopmail.com': ['v=DMARC1; p=none;'],
-  'A brightloopmail.com.dbl.spamhaus.org': ['127.255.255.254'],
-  'A brightloopmail.com.multi.uribl.com': ['127.0.0.1'],
+  'TXT _dmarc.brightloopmail.example': ['v=DMARC1; p=none;'],
+  'A brightloopmail.example.dbl.spamhaus.org': ['127.255.255.254'],
+  'A brightloopmail.example.multi.uribl.com': ['127.0.0.1'],
   'A 25.113.0.203.bl.spamcop.net': ['127.0.0.2'],
   'A 25.113.0.203.zen.spamhaus.org': ['127.255.255.254'],
 };
 
-// pinecrestoutreach.com: a long SPF chain (12 lookups), DMARC p=none, a 1024-bit DKIM key, and a
+// pinecrestoutreach.example: a long SPF chain (12 lookups), DMARC p=none, a 1024-bit DKIM key, and a
 // sending tool that signs and bounces with its own domain, so DMARC alignment fails.
 const PINECREST = {
-  'TXT pinecrestoutreach.com': ['v=spf1 include:_spf.google.com include:spf.mailhost-a.example include:spf.mailhost-b.example include:spf.mailhost-c.example mx a ~all'],
-  'MX pinecrestoutreach.com': GOOGLE_MX,
-  'A pinecrestoutreach.com': ['203.0.113.40'],
+  'TXT pinecrestoutreach.example': ['v=spf1 include:_spf.google.com include:spf.mailhost-a.example include:spf.mailhost-b.example include:spf.mailhost-c.example mx a ~all'],
+  'MX pinecrestoutreach.example': GOOGLE_MX,
+  'A pinecrestoutreach.example': ['203.0.113.40'],
   'TXT _spf.google.com': ['v=spf1 include:_netblocks.google.com include:_netblocks2.google.com include:_netblocks3.google.com ~all'],
   'TXT _netblocks.google.com': ['v=spf1 ip4:35.190.247.0/24 ip4:64.233.160.0/19 ~all'],
   'TXT _netblocks2.google.com': ['v=spf1 ip4:66.102.0.0/20 ip4:74.125.0.0/16 ~all'],
@@ -41,32 +41,32 @@ const PINECREST = {
   'TXT spf.mailhost-b.example': ['v=spf1 include:b1.mailhost-b.example -all'],
   'TXT b1.mailhost-b.example': ['v=spf1 ip4:203.0.113.128/26 -all'],
   'TXT spf.mailhost-c.example': ['v=spf1 ip4:203.0.113.192/26 -all'],
-  'TXT _dmarc.pinecrestoutreach.com': ['v=DMARC1; p=none; rua=mailto:dmarc-reports@pinecrestoutreach.com'],
-  'TXT google._domainkey.pinecrestoutreach.com': [`v=DKIM1; k=rsa; p=${KEY_1024}`],
+  'TXT _dmarc.pinecrestoutreach.example': ['v=DMARC1; p=none; rua=mailto:dmarc-reports@pinecrestoutreach.example'],
+  'TXT google._domainkey.pinecrestoutreach.example': [`v=DKIM1; k=rsa; p=${KEY_1024}`],
   'PTR 44.100.51.198.in-addr.arpa': ['out44.mailhost-a.example.'],
   'A out44.mailhost-a.example': ['198.51.100.44'],
-  'A pinecrestoutreach.com.dbl.spamhaus.org': ['127.255.255.254'],
+  'A pinecrestoutreach.example.dbl.spamhaus.org': ['127.255.255.254'],
   'A 44.100.51.198.zen.spamhaus.org': ['127.255.255.254'],
 };
 
-// lanternpath.net: 25 days old, SPF and a 2048-bit DKIM key are fine, no DMARC, and the sending
+// lanternpath.example: 25 days old, SPF and a 2048-bit DKIM key are fine, no DMARC, and the sending
 // IP has a PTR that does not resolve back to it.
 const LANTERNPATH = {
-  'TXT lanternpath.net': ['v=spf1 include:_spf.mailhost-a.example -all'],
+  'TXT lanternpath.example': ['v=spf1 include:_spf.mailhost-a.example -all'],
   'TXT _spf.mailhost-a.example': ['v=spf1 ip4:198.51.100.64/26 -all'],
-  'MX lanternpath.net': GOOGLE_MX,
-  'A lanternpath.net': ['203.0.113.77'],
-  'TXT k1._domainkey.lanternpath.net': [`v=DKIM1; k=rsa; p=${KEY_2048}`],
-  'PTR 77.100.51.198.in-addr.arpa': ['mail77.lanternpath.net.'],
-  'A mail77.lanternpath.net': ['198.51.100.78'],
-  'A lanternpath.net.dbl.spamhaus.org': ['127.255.255.254'],
+  'MX lanternpath.example': GOOGLE_MX,
+  'A lanternpath.example': ['203.0.113.77'],
+  'TXT k1._domainkey.lanternpath.example': [`v=DKIM1; k=rsa; p=${KEY_2048}`],
+  'PTR 77.100.51.198.in-addr.arpa': ['mail77.lanternpath.example.'],
+  'A mail77.lanternpath.example': ['198.51.100.78'],
+  'A lanternpath.example.dbl.spamhaus.org': ['127.255.255.254'],
   'A 77.100.51.198.zen.spamhaus.org': ['127.255.255.254'],
 };
 
 const SAMPLES = {
-  'brightloopmail.com': { zone: BRIGHTLOOP, ageDays: 12 },
-  'pinecrestoutreach.com': { zone: PINECREST, ageDays: 410 },
-  'lanternpath.net': { zone: LANTERNPATH, ageDays: 25 },
+  'brightloopmail.example': { zone: BRIGHTLOOP, ageDays: 12 },
+  'pinecrestoutreach.example': { zone: PINECREST, ageDays: 410 },
+  'lanternpath.example': { zone: LANTERNPATH, ageDays: 25 },
 };
 
 function rdapFetch(ageDays, now) {

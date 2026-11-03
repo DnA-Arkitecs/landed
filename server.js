@@ -48,12 +48,19 @@ class HttpError extends Error {
 function readBody(req, limit) {
   return new Promise((resolve, reject) => {
     let size = 0;
+    let tooBig = false;
     const chunks = [];
     req.on('data', (c) => {
       size += c.length;
+      if (tooBig) {
+        // Keep draining briefly so the client can read the 413, then cut the connection.
+        if (size > limit * 8) req.destroy();
+        return;
+      }
       if (size > limit) {
+        tooBig = true;
+        chunks.length = 0;
         reject(new HttpError(413, `request body is larger than ${Math.round(limit / 1024)} KB`));
-        req.destroy();
         return;
       }
       chunks.push(c);
@@ -202,6 +209,7 @@ function createApp(opts = {}) {
         fetchImpl: sample ? sample.fetchImpl : opts.fetchImpl,
         llmConfig: cfg,
         chatImpl,
+        llmFetchImpl: opts.llmFetchImpl,
         signal: ctl.signal,
         deadlineMs: LIMITS.runMs,
         user,

@@ -46,8 +46,8 @@ test('Microsoft 365 sample: SCL 6, SFV SPM, CAT SPM, compauth fail 601, SPF soft
   assert.equal(h.exchangeScl.value, 6);
   assert.equal(h.bcl.value, 0);
   assert.equal(h.listUnsubscribe.present, false);
-  assert.equal(h.identity.fromDomain, 'brightloopmail.com');
-  assert.equal(h.identity.returnPathDomain, 'brightloopmail.com');
+  assert.equal(h.identity.fromDomain, 'brightloopmail.example');
+  assert.equal(h.identity.returnPathDomain, 'brightloopmail.example');
   assert.equal(h.sendingIp, '203.0.113.25');
   assert.equal(h.ips.origin, '203.0.113.25');
   assert.equal(h.alignment.spfAligned, true);
@@ -60,7 +60,7 @@ test('Gmail sample: DMARC fail with aligned-looking SPF pass for another domain'
   assert.equal(h.auth.spf.result, 'pass');
   assert.equal(h.auth.dkim[0].result, 'pass');
   assert.equal(h.auth.dmarc.result, 'fail');
-  assert.equal(h.identity.fromDomain, 'pinecrestoutreach.com');
+  assert.equal(h.identity.fromDomain, 'pinecrestoutreach.example');
   assert.equal(h.identity.returnPathDomain, 'bounces.mailhost-a.example');
   assert.deepEqual(h.identity.dkimDomains, ['mailhost-a.example']);
   assert.equal(h.alignment.spfAligned, false);

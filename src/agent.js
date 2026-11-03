@@ -10,8 +10,8 @@ const { createToolkit } = require('./toolkit');
 const { truncate } = require('./util');
 
 const MAX_ROUNDS = 12;
-const MAX_CALLS_PER_ROUND = 6;
-const MAX_CALLS_TOTAL = 24;
+const MAX_CALLS_PER_ROUND = 10;
+const MAX_CALLS_TOTAL = 30;
 const TOOL_ROUND_TOKENS = 4096;
 const FINAL_TOKENS = 8192;
 const MAX_TOKENS_CAP = 16384;
@@ -32,7 +32,7 @@ How you work:
 7. A symptom (SCL, SFV, compauth, DMARC fail) is not a cause. The cause is the root finding behind it, for example an SPF record that does not include the sending IP.
 8. When you have enough, stop calling tools and reply with ONLY a JSON object, with no markdown fences and no text around it:
 {
-  "verdict": "one plain sentence a founder understands: what is wrong and why the mail lands in spam",
+  "verdict": "ONE plain sentence of at most 40 words that a founder understands: what is wrong and why the mail lands in spam",
   "confidence": "high" | "medium" | "low",
   "cause_category": "authentication" | "reputation" | "new_domain" | "content_signals" | "infrastructure" | "recipient_policy" | "bad_address" | "temporary" | "config" | "no_problem_found",
   "findings": [ { "id": "<finding id from a tool result>", "why": "optional: why this matters in this case, one or two plain sentences" } ],
@@ -121,6 +121,13 @@ async function completePlan(toolkit, inputs, signal, note) {
 const LEVEL = { low: 0, medium: 1, high: 2 };
 const sanitize = (s) => String(s == null ? '' : s).replace(/\s*[—–]\s*/g, ', ').trim();
 
+// The verdict is meant to be one plain sentence. If the model rambles, keep the first sentence.
+function shortenVerdict(text, max = 420) {
+  if (text.length <= max) return text;
+  const first = text.split(/(?<=[.!?])\s+/)[0];
+  return first.length <= max ? first : truncate(first, max);
+}
+
 function validExtraFinding(f) {
   return f && typeof f === 'object'
     && typeof f.id === 'string' && /^[a-z0-9._-]{1,60}$/i.test(f.id)
@@ -163,7 +170,7 @@ function reconcile(modelReport, base, meta) {
   }
   for (const id of base.fix_order) if (!order.includes(id)) order.push(id);
 
-  const verdict = typeof m.verdict === 'string' && m.verdict.trim().length >= 15 ? sanitize(truncate(m.verdict, 420)) : base.verdict;
+  const verdict = typeof m.verdict === 'string' && m.verdict.trim().length >= 15 ? shortenVerdict(sanitize(m.verdict)) : base.verdict;
   let confidence = ['high', 'medium', 'low'].includes(m.confidence) ? m.confidence : base.confidence;
   // The model cannot claim more certainty than the evidence supports by more than one step.
   if (LEVEL[confidence] > LEVEL[base.confidence] + 1) confidence = Object.keys(LEVEL)[LEVEL[base.confidence] + 1];
@@ -309,7 +316,8 @@ async function diagnose(opts) {
   } else {
     emit({ type: 'note', text: `Asking ${cfg.model} to plan the investigation.` });
     try {
-      result = await runModelLoop(cfg, toolkit, inputs, { emit, signal, deadline, chatImpl, user: opts.user, fetchImpl: opts.fetchImpl });
+      // opts.fetchImpl serves the RDAP lookup; the model client has its own (llmFetchImpl).
+      result = await runModelLoop(cfg, toolkit, inputs, { emit, signal, deadline, chatImpl, user: opts.user, fetchImpl: opts.llmFetchImpl });
     } catch (err) {
       modelNote = err instanceof llm.LlmError ? `${err.reason}${err.status ? ` (HTTP ${err.status})` : ''}` : `Model unavailable: ${(err && err.message) || 'error'}`;
       emit({ type: 'note', text: `${modelNote}. Falling back to the deterministic checks.` });
@@ -355,4 +363,4 @@ async function recheck({ domain, checks, selector, ip, resolver, fetchImpl, sign
   return { results: rules.evaluateChecks(toolkit.evidence, wanted), steps: toolkit.steps };
 }
 
-module.exports = { diagnose, recheck, extractJson, reconcile, completePlan, SYSTEM_PROMPT, CAUSES };
+module.exports = { diagnose, recheck, extractJson, reconcile, completePlan, shortenVerdict, SYSTEM_PROMPT, CAUSES };

@@ -10,7 +10,7 @@ ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc
 ARC-Authentication-Results: i=1; mx.google.com;
        dkim=pass header.i=@mailhost-a.example header.s=s1 header.b=AbCdEfGh;
        spf=pass (google.com: domain of bounce-4471@bounces.mailhost-a.example designates 198.51.100.44 as permitted sender) smtp.mailfrom=bounce-4471@bounces.mailhost-a.example;
-       dmarc=fail (p=NONE sp=NONE dis=NONE) header.from=pinecrestoutreach.com
+       dmarc=fail (p=NONE sp=NONE dis=NONE) header.from=pinecrestoutreach.example
 Return-Path: <bounce-4471@bounces.mailhost-a.example>
 Received: from out44.mailhost-a.example (out44.mailhost-a.example. [198.51.100.44])
         by mx.google.com with ESMTPS id k11si4521120pjh.152.2026.10.28.09.12.43
@@ -21,11 +21,11 @@ Received-SPF: pass (google.com: domain of bounce-4471@bounces.mailhost-a.example
 Authentication-Results: mx.google.com;
        dkim=pass header.i=@mailhost-a.example header.s=s1 header.b=AbCdEfGh;
        spf=pass (google.com: domain of bounce-4471@bounces.mailhost-a.example designates 198.51.100.44 as permitted sender) smtp.mailfrom=bounce-4471@bounces.mailhost-a.example;
-       dmarc=fail (p=NONE sp=NONE dis=NONE) header.from=pinecrestoutreach.com
+       dmarc=fail (p=NONE sp=NONE dis=NONE) header.from=pinecrestoutreach.example
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=mailhost-a.example; s=s1;
         t=1761667963; h=from:to:subject:date:message-id;
         bh=SAMPLEONLYnotARealHash; b=SAMPLEONLYnotARealSignature
-From: Morgan Ellis <morgan@pinecrestoutreach.com>
+From: Morgan Ellis <morgan@pinecrestoutreach.example>
 To: Recipient <recipient@example.net>
 Subject: Idea for your onboarding emails
 Date: Wed, 28 Oct 2026 09:12:40 -0700
