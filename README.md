@@ -4,6 +4,8 @@ Landed finds out why your cold email lands in spam and hands back the exact fix.
 
 **Live demo:** LIVE_URL_HERE
 
+**Demo video (under 2 minutes):** [docs/landed-demo.mp4](docs/landed-demo.mp4)
+
 Paste the domain you send from. If you have them, paste the headers of a message that landed in spam, or the text of a bounce. Landed runs real DNS and block list lookups, works out the cause, and gives you the records and settings to change, in the order that matters, each with a copy button. After you make a change, a Re-check button reads live DNS again and tells you what now passes.
 
 It uses **Muse Spark on the Meta Model API** as the investigator. The model decides which checks to run and follows the leads they turn up. The facts come from the checks, not from the model.
