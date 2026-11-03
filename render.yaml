@@ -19,6 +19,9 @@ services:
         value: https://api.meta.ai/v1
       - key: LLM_MODEL
         value: muse-spark-1.3
+      # Muse Spark reasons before it answers; give a long turn room to finish.
+      - key: LLM_TIMEOUT_MS
+        value: "120000"
       # Public demo guard rails: how many model-backed runs per hour, and per-visitor pace.
       - key: LLM_RUNS_PER_HOUR
         value: "300"
