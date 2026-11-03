@@ -14,7 +14,7 @@ from pathlib import Path
 import imageio_ffmpeg
 from playwright.sync_api import sync_playwright
 
-OUT = Path(r"C:\Users\richm\Projects\landed-video\out")
+OUT = Path(__file__).resolve().parent.parent / "demo-out"
 OUT.mkdir(parents=True, exist_ok=True)
 URL = "http://localhost:3000/"
 VOICE = "en-US-AndrewNeural"
