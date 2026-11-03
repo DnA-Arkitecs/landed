@@ -1,0 +1,36 @@
+Received: by 2002:a05:7022:1a4:b0:1c2:5d3e:8f10 with SMTP id q4csp812456dyg;
+        Wed, 28 Oct 2026 09:12:44 -0700 (PDT)
+X-Google-Smtp-Source: ABdhPJzSAMPLEONLYnotARealKeyValue0123456789
+X-Received: by 2002:a17:90a:5d0b:b0:2a1:8c44:1b7e with SMTP id k11mr1234567pjh.88.1761667964123;
+        Wed, 28 Oct 2026 09:12:44 -0700 (PDT)
+ARC-Seal: i=1; a=rsa-sha256; t=1761667964; cv=none; d=google.com; s=arc-20240605;
+        b=SAMPLEONLYnotARealSignature
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20240605;
+        h=to:from:subject:date:message-id; bh=SAMPLEONLYnotARealHash; b=SAMPLEONLYnotARealSignature
+ARC-Authentication-Results: i=1; mx.google.com;
+       dkim=pass header.i=@mailhost-a.example header.s=s1 header.b=AbCdEfGh;
+       spf=pass (google.com: domain of bounce-4471@bounces.mailhost-a.example designates 198.51.100.44 as permitted sender) smtp.mailfrom=bounce-4471@bounces.mailhost-a.example;
+       dmarc=fail (p=NONE sp=NONE dis=NONE) header.from=pinecrestoutreach.com
+Return-Path: <bounce-4471@bounces.mailhost-a.example>
+Received: from out44.mailhost-a.example (out44.mailhost-a.example. [198.51.100.44])
+        by mx.google.com with ESMTPS id k11si4521120pjh.152.2026.10.28.09.12.43
+        for <recipient@example.net>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Wed, 28 Oct 2026 09:12:44 -0700 (PDT)
+Received-SPF: pass (google.com: domain of bounce-4471@bounces.mailhost-a.example designates 198.51.100.44 as permitted sender) client-ip=198.51.100.44;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@mailhost-a.example header.s=s1 header.b=AbCdEfGh;
+       spf=pass (google.com: domain of bounce-4471@bounces.mailhost-a.example designates 198.51.100.44 as permitted sender) smtp.mailfrom=bounce-4471@bounces.mailhost-a.example;
+       dmarc=fail (p=NONE sp=NONE dis=NONE) header.from=pinecrestoutreach.com
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=mailhost-a.example; s=s1;
+        t=1761667963; h=from:to:subject:date:message-id;
+        bh=SAMPLEONLYnotARealHash; b=SAMPLEONLYnotARealSignature
+From: Morgan Ellis <morgan@pinecrestoutreach.com>
+To: Recipient <recipient@example.net>
+Subject: Idea for your onboarding emails
+Date: Wed, 28 Oct 2026 09:12:40 -0700
+Message-ID: <1761667960.4471@out44.mailhost-a.example>
+List-Unsubscribe: <mailto:unsubscribe@mailhost-a.example?subject=unsubscribe-4471>
+Precedence: bulk
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8

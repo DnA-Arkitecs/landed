@@ -1,0 +1,15 @@
+Delivery Status Notification (Failure)
+
+Your message wasn't delivered to casey@example.org because the remote server
+rejected it. The response from the remote server was:
+
+550-5.7.1 [198.51.100.77] Gmail has detected that this message is likely
+550-5.7.1 unsolicited mail. To reduce the amount of spam sent to Gmail,
+550-5.7.1 this message has been blocked. For more information, go to
+550 5.7.1  https://support.google.com/mail/?p=UnsolicitedMessageError
+d2e1a72fcca58-7a1b2c3d4e5fsi1234567pfg.123 - gsmtp
+
+----- Original message -----
+From: Riley Park <riley@lanternpath.net>
+To: casey@example.org
+Subject: A quick idea for your team

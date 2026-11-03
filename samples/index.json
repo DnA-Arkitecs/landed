@@ -1,0 +1,23 @@
+[
+  {
+    "id": "microsoft-junk",
+    "label": "A Microsoft 365 inbox junked it",
+    "domain": "brightloopmail.com",
+    "headersFile": "headers-microsoft-junk.txt",
+    "blurb": "Invented headers: Microsoft scored the message SCL 6 and the authentication failed."
+  },
+  {
+    "id": "gmail-dmarc-fail",
+    "label": "Gmail put it in spam (DMARC fail)",
+    "domain": "pinecrestoutreach.com",
+    "headersFile": "headers-gmail-dmarc-fail.txt",
+    "blurb": "Invented headers: SPF and DKIM pass, but for the sending tool's domain, not yours."
+  },
+  {
+    "id": "bounce-5-7-1",
+    "label": "It bounced with a 5.7.1 error",
+    "domain": "lanternpath.net",
+    "bounceFile": "bounce-5.7.1.txt",
+    "blurb": "Invented bounce text: the receiver blocked the message as likely unsolicited."
+  }
+]
