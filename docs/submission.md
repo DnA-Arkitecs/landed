@@ -36,6 +36,6 @@ Muse Spark is the investigator, not a summarizer. It decides which checks to run
 
 ## About the builder
 
-Richman Chea built and runs the outbound system that has booked 2,447 meetings for 14 financial advisors since October 2025 (booked, not held). He founded Operator Pipeline, which books meetings for financial advisors with people who changed jobs and left a 401(k) behind. In October 2026 he stood up a sending fleet of 40 mailboxes on 20 domains, all passing SPF, DKIM and DMARC. He builds by directing AI coding agents.
+Richman Chea built and runs the outbound system that has booked 2,447 meetings for 14 financial advisors since October 2025 (booked, not held). He founded Operator Pipeline, which books meetings for financial advisors with qualified prospects. In October 2026 he stood up a sending fleet of 40 mailboxes on 20 domains, all passing SPF, DKIM and DMARC. He builds by directing AI coding agents.
 
 <!-- facts.yaml ids: op_founded, bookings_total (top block, caveat "Booked, not held"), sending_fleet (no results claimed), stack/build_speed (AI coding agents). Read 2026-11-03. -->

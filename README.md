@@ -203,4 +203,4 @@ MIT. See [LICENSE](LICENSE).
 
 ## About the builder
 
-Built by Richman Chea. He built and runs the outbound system that has booked 2,447 meetings for 14 financial advisors since October 2025 (booked, not held). He founded Operator Pipeline, which books meetings for financial advisors with people who changed jobs and left a 401(k) behind. In October 2026 he stood up a sending fleet of 40 mailboxes on 20 domains, all passing SPF, DKIM and DMARC. Landed was built by directing AI coding agents.
+Built by Richman Chea. He built and runs the outbound system that has booked 2,447 meetings for 14 financial advisors since October 2025 (booked, not held). He founded Operator Pipeline, which books meetings for financial advisors with qualified prospects. In October 2026 he stood up a sending fleet of 40 mailboxes on 20 domains, all passing SPF, DKIM and DMARC. Landed was built by directing AI coding agents.
