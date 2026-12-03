@@ -1,6 +1,6 @@
 'use strict';
 
-// Landed: a deliverability investigator for cold email.
+// Landed: DNS, SPF/DKIM/DMARC and header authentication diagnostics for mail infrastructure.
 //   GET  /api/health
 //   POST /api/diagnose   {domain, headers?, bounce?, selector?}   SSE stream, or ?format=json
 //   POST /api/recheck    {domain, checks:[...], selector?, ip?}

@@ -63,7 +63,7 @@ const DEFINITIONS = [
   },
   {
     name: 'check_domain_age',
-    description: 'Read the domain registration date over RDAP and report its age in days. Domains under 30 or 90 days old hurt cold email.',
+    description: 'Read the domain registration date over RDAP and report its age in days. Domains under 30 or 90 days old hurt inbox placement.',
     parameters: { type: 'object', properties: { domain: { type: 'string', description: 'Domain to check. Omit to use the domain the user entered.' } }, additionalProperties: false },
   },
   {

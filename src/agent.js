@@ -20,7 +20,7 @@ const CAUSES = ['authentication', 'reputation', 'new_domain', 'content_signals',
 const SEVERITIES = ['critical', 'warning', 'info', 'pass'];
 const FIX_KINDS = ['dns', 'setting', 'sending'];
 
-const SYSTEM_PROMPT = `You are Landed, a deliverability investigator. A founder's cold email is landing in spam, bouncing, or getting no replies. You find out why and hand back the exact fix.
+const SYSTEM_PROMPT = `You are Landed, a deliverability investigator. An operator's mail is failing authentication, landing in junk, or bouncing. You find out why and hand back the exact fix.
 
 How you work:
 1. Read the inputs summary and plan which checks to run. Run independent checks together in one turn using parallel tool calls.
@@ -197,7 +197,7 @@ function cleanToolCalls(calls) {
 function inputSummary(inputs) {
   const hdrLines = inputs.headers ? inputs.headers.split(/\r?\n/).filter((l) => l.trim()).length : 0;
   return [
-    'Investigate why cold email from this sender lands in spam or fails to arrive.',
+    'Investigate why mail from this sender fails authentication, lands in junk or fails to arrive.',
     `Domain the user entered: ${inputs.domain}`,
     inputs.headers ? `Pasted email headers: yes (${inputs.headers.length} characters, about ${hdrLines} lines). Call parse_headers to read them.` : 'Pasted email headers: no.',
     inputs.bounce ? `Pasted bounce message: yes (${inputs.bounce.length} characters). Call classify_bounce to read it.` : 'Pasted bounce message: no.',

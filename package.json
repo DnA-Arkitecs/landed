@@ -1,7 +1,7 @@
 {
   "name": "landed",
   "version": "1.0.0",
-  "description": "An agent that finds out why a founder's cold email lands in spam and hands back the exact fix. Powered by Muse Spark on the Meta Model API.",
+  "description": "Deterministic DNS, SPF/DKIM/DMARC, MX/rDNS and Microsoft/Google header authentication diagnostics for transactional and enterprise mail infrastructure, with a zero-dependency rules fallback. Agent mode runs on Muse Spark (Meta Model API).",
   "main": "server.js",
   "bin": {
     "landed": "cli.js"

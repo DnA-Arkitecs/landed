@@ -4,7 +4,7 @@ const { isOk } = require('./dns');
 const { normalizeDomain } = require('../util');
 
 // Host suffix -> provider. `gateway` marks a security gateway in front of mail,
-// which tends to be stricter with cold mail than the big mailbox providers.
+// which tends to be stricter with first-contact mail than the big mailbox providers.
 const PROVIDERS = [
   { id: 'google', name: 'Google Workspace', re: /(^|\.)(aspmx\.l\.google\.com|googlemail\.com|smtp\.google\.com)$|\.aspmx\.l\.google\.com$/ },
   { id: 'microsoft365', name: 'Microsoft 365', re: /\.mail\.protection\.outlook\.com$|\.protection\.outlook\.com$/ },

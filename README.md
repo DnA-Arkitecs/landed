@@ -1,6 +1,6 @@
 # Landed
 
-Landed finds out why your cold email lands in spam and hands back the exact fix.
+Landed runs deterministic DNS, SPF/DKIM/DMARC, MX/rDNS and Microsoft/Google header authentication diagnostics for transactional and enterprise mail infrastructure. It finds out why mail fails authentication or misses the inbox and hands back the exact fix.
 
 **Live demo:** LIVE_URL_HERE
 
@@ -12,12 +12,12 @@ It uses **Muse Spark on the Meta Model API** as the investigator. The model deci
 
 ## The problem
 
-A founder sends 200 cold emails and gets two replies. The usual advice is "improve your copy", but sometimes the mail never reached the inbox at all. The reasons are scattered across DNS records, mail headers, bounce codes, block lists and receiver-specific scores, and each one needs a different tool and some expertise to read. Landed does that reading for you and says what to change.
+A password reset, an invoice or a customer notice goes out and never arrives. The application log says "sent", but the mail never reached the inbox. The reasons are scattered across DNS records, mail headers, bounce codes, block lists and receiver-specific scores, and each one needs a different tool and some expertise to read. Landed does that reading for you and says what to change.
 
 ## How it works
 
 ```
- founder input                         Landed server (node, no dependencies)
+ operator input                        Landed server (node, no dependencies)
  -------------                         --------------------------------------
  domain                                POST /api/diagnose  (server-sent events)
  headers (optional)  ------------->            |
@@ -56,7 +56,7 @@ Landed sends Muse Spark a standard OpenAI-style `chat/completions` request with 
 3. **Connect the dots.** The model is told that a symptom (a Microsoft SCL score, a failed DMARC verdict) is not a cause, and that a block list marked "could not read" is not clean. Its job is to name the root cause behind the symptom, for example an SPF record that never lists the IP the mail went out from.
 4. **Answer.** It stops calling tools and returns one JSON object: a one-sentence verdict, a confidence level, a cause category, an ordered fix list, optional plain-English `why` rewrites for individual findings, and up to six extra findings that come from connecting several results (each must quote its evidence).
 
-**Why tool calling matters here.** A model cannot know what is in a stranger's DNS, whether an IP is listed today, or how old a domain is. If it answered from memory it would guess, and a wrong guess about a DNS record sends a founder to change the wrong thing. With tool calling, every claim in the report traces to a live lookup, and the model's reasoning is spent on the part it is good at: deciding what to look at next and explaining what the combination means. Landed then checks the model's output against the tool results. Evidence and fix values are taken from the tools. Unknown finding ids are dropped. Confidence can sit at most one step above what the evidence supports. An extra finding without quoted evidence is discarded.
+**Why tool calling matters here.** A model cannot know what is in a stranger's DNS, whether an IP is listed today, or how old a domain is. If it answered from memory it would guess, and a wrong guess about a DNS record sends an operator to change the wrong thing. With tool calling, every claim in the report traces to a live lookup, and the model's reasoning is spent on the part it is good at: deciding what to look at next and explaining what the combination means. Landed then checks the model's output against the tool results. Evidence and fix values are taken from the tools. Unknown finding ids are dropped. Confidence can sit at most one step above what the evidence supports. An extra finding without quoted evidence is discarded.
 
 Muse Spark is a reasoning model, so reasoning tokens count against `max_tokens`. Landed asks for at least 4096 tokens in tool rounds and 8192 for the final report, sends `reasoning_effort` (`low` for tool rounds, `medium` for the report, both configurable), and retries with a larger budget when a reply stops with `finish_reason: "length"` and no content.
 
@@ -143,7 +143,7 @@ curl http://localhost:3000/api/health
 # {"ok":true,"provider":"Meta Model API","model":"muse-spark-1.3","llm_configured":true}
 ```
 
-The command line tool runs the same investigation. It exits 1 if it finds a critical cause, so you can run it before a campaign:
+The command line tool runs the same investigation. It exits 1 if it finds a critical cause, so you can run it in CI or before a mail infrastructure change:
 
 ```bash
 node cli.js yourdomain.com
@@ -203,4 +203,4 @@ MIT. See [LICENSE](LICENSE).
 
 ## About the builder
 
-Built by Richman Chea. He built and runs the outbound system that has booked 2,447 meetings for 14 financial advisors since October 2025 (booked, not held). He founded Operator Pipeline, which books meetings for financial advisors with qualified prospects. In October 2026 he stood up a sending fleet of 40 mailboxes on 20 domains, all passing SPF, DKIM and DMARC. Landed was built by directing AI coding agents.
+Built by Richman Chea, founder of DnA Arkitecs. He designs and runs production mail infrastructure: in October 2026 he stood up a fleet of 40 mailboxes on 20 domains, all passing SPF, DKIM and DMARC. Landed was built by directing AI coding agents.

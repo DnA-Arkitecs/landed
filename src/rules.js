@@ -118,7 +118,7 @@ function spfFindings(spf, ev) {
       check: 'spf', category: 'authentication', priority: 16,
       evidence: `TXT ${d}: ${rec}\nCounted ${spf.lookups} lookup mechanisms (include, a, mx, ptr, exists, redirect), including those inside included records. Cost per include: ${costs || 'none'}.`,
       why: 'Receivers stop at 10 lookups and return a permanent error, so SPF fails even when your sending service is listed.',
-      fix: dnsFix(d, 'TXT', `v=spf1 include:<service-that-sends-as-${d}> ~all`, `Remove includes for services that do not send as ${d}, starting with the most expensive ones above, until the total is 10 or fewer. Or send cold email from a dedicated subdomain with its own short SPF record.`),
+      fix: dnsFix(d, 'TXT', `v=spf1 include:<service-that-sends-as-${d}> ~all`, `Remove includes for services that do not send as ${d}, starting with the most expensive ones above, until the total is 10 or fewer. Or send that mail stream from a dedicated subdomain with its own short SPF record.`),
     }));
   }
   if (spf.voidOver) {
@@ -389,7 +389,7 @@ function mxFindings(mx) {
     out.push(F('mx.provider', 'info', `Mail is hosted at ${mx.provider}`, {
       check: 'mx', category: 'config', priority: 95,
       evidence: mx.records.map((r) => `MX ${d}: ${r.pref} ${r.host}`).join('\n'),
-      why: mx.hasGateway ? 'A security gateway sits in front of this mail. Gateways tend to be stricter with cold mail than the large mailbox providers.' : 'Replies can reach this domain.',
+      why: mx.hasGateway ? 'A security gateway sits in front of this mail. Gateways tend to be stricter with first-contact mail than the large mailbox providers.' : 'Replies can reach this domain.',
     }));
   }
   return out;
@@ -481,7 +481,7 @@ function ageFindings(age) {
   if (age.under30) {
     out.push(F('age.under30', 'critical', `Domain is only ${age.ageDays} days old`, {
       check: 'age', category: 'new_domain', priority: 27, evidence: ev,
-      why: 'Mailbox providers give new domains almost no trust. In the first month, cold mail from a new domain is filtered far more often than the same mail from an older one.',
+      why: 'Mailbox providers give new domains almost no trust. In the first month, mail from a new domain is filtered far more often than the same mail from an older one.',
       fix: sendingFix('Warm the domain: start at 10 to 20 emails per mailbox per day to people likely to reply, add about 5 per mailbox per week, and keep volume low until the domain is 90 days old. Do not send a big list from a new domain.'),
     }));
   } else if (age.under90) {
