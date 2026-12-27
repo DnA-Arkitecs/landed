@@ -150,7 +150,13 @@ test('no key means no request', async () => {
 
 test('a hung request times out and is reported as a timeout', async () => {
   const fetchImpl = (url, init) => new Promise((_, reject) => {
-    init.signal.addEventListener('abort', () => { const e = new Error('aborted'); e.name = 'TimeoutError'; reject(e); });
+    const keep = setTimeout(() => {}, 5000);
+    init.signal.addEventListener('abort', () => {
+      clearTimeout(keep);
+      const e = new Error('aborted');
+      e.name = 'TimeoutError';
+      reject(e);
+    }, { once: true });
   });
   await assert.rejects(chat({ ...FAST, retries: 0, timeoutMs: 30 }, { messages: MSGS, fetchImpl }), (e) => e.kind === 'timeout');
 });

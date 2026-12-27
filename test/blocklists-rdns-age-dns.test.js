@@ -172,7 +172,10 @@ test('DoH client falls back on SERVFAIL and reports a total failure', async () =
 });
 
 test('DoH client times out', async () => {
-  const hang = (url, init) => new Promise((_, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason)));
+  const hang = (url, init) => new Promise((_, reject) => {
+    const keep = setTimeout(() => {}, 5000);
+    init.signal.addEventListener('abort', () => { clearTimeout(keep); reject(init.signal.reason); }, { once: true });
+  });
   const r = createResolver({ fetchImpl: hang, timeoutMs: 30 });
   const t0 = Date.now();
   const a = await r.query('slow.com', 'A');
