@@ -12,7 +12,7 @@
 
 **Repo:** https://github.com/DnA-Arkitecs/landed
 
-**Live demo:** LIVE_URL_HERE
+**Local quickstart:** `npm start` (Node 20+, zero dependencies, includes 3 offline sample domains)
 
 **Demo video:** https://github.com/DnA-Arkitecs/landed/raw/main/docs/landed-demo.mp4
 

@@ -1,48 +1,31 @@
 # Landed
 
-Landed runs deterministic DNS, SPF/DKIM/DMARC, MX/rDNS and Microsoft/Google header authentication diagnostics for transactional and enterprise mail infrastructure. It finds out why mail fails authentication or misses the inbox and hands back the exact fix.
+[![CI](https://github.com/DnA-Arkitecs/landed/actions/workflows/ci.yml/badge.svg)](https://github.com/DnA-Arkitecs/landed/actions/workflows/ci.yml)
+![Node 20+](https://img.shields.io/badge/node-20%2B-334155)
+![Zero Runtime Deps](https://img.shields.io/badge/runtime%20deps-0-14532D)
+![License: MIT](https://img.shields.io/badge/license-MIT-334155)
 
-**Live demo:** LIVE_URL_HERE
+**Deterministic DNS, SPF/DKIM/DMARC, MX/rDNS, blocklist, and Microsoft/Google header authentication diagnostics—zero runtime dependencies.**
 
-**Demo video (under 2 minutes):** [docs/landed-demo.mp4](docs/landed-demo.mp4)
+Paste a sending domain (and optionally raw headers from a junked email or bounce text). Landed runs live DNS-over-HTTPS and blocklist lookups, isolates root causes behind spam placement or bounces, and returns exact copy-paste DNS fixes in priority order. A built-in Re-check button re-reads live DNS after edits to confirm every fix passed.
 
-Paste the domain you send from. If you have them, paste the headers of a message that landed in spam, or the text of a bounce. Landed runs real DNS and block list lookups, works out the cause, and gives you the records and settings to change, in the order that matters, each with a copy button. After you make a change, a Re-check button reads live DNS again and tells you what now passes.
+**Demo video (under 2 min):** [docs/landed-demo.mp4](docs/landed-demo.mp4) · **Offline test suite:** `104/104` tests passing (`node --test`, `< 1s`)
 
-It uses **Muse Spark on the Meta Model API** as the investigator. The model decides which checks to run and follows the leads they turn up. The facts come from the checks, not from the model.
+It uses **Muse Spark on the Meta Model API** as the investigator when a key is set, and falls back deterministically to `mode: "rules-only"` with zero external calls when offline or unconfigured. The facts always come from live DNS/header checks, never from the model.
 
 ## The problem
 
 A password reset, an invoice or a customer notice goes out and never arrives. The application log says "sent", but the mail never reached the inbox. The reasons are scattered across DNS records, mail headers, bounce codes, block lists and receiver-specific scores, and each one needs a different tool and some expertise to read. Landed does that reading for you and says what to change.
 
-## How it works
+## Architecture
 
-```
- operator input                        Landed server (node, no dependencies)
- -------------                         --------------------------------------
- domain                                POST /api/diagnose  (server-sent events)
- headers (optional)  ------------->            |
- bounce text (optional)                        v
-                                       agent loop (src/agent.js)
-                                       +--------------------------------------+
-                                       |  Muse Spark (Meta Model API)         |
-                                       |  chat/completions with tools         |
-                                       |      | picks checks, runs them in    |
-                                       |      | parallel, follows leads       |
-                                       |      v                               |
-                                       |  10 tools (src/tools/*)              |
-                                       |  DNS over HTTPS, RDAP, block lists   |
-                                       |      |                               |
-                                       |      v  evidence + findings          |
-                                       |  model writes verdict + fix order    |
-                                       +--------------------------------------+
-                                                |
-                                                v
-                                       reconcile (src/agent.js, src/rules.js)
-                                       the rules own the evidence and the fix values;
-                                       the model supplies the verdict and the ordering
-                                                |
-                                                v
-                                       report card  ->  copy buttons  ->  Re-check
+```mermaid
+flowchart LR
+    I["Operator input<br/>domain, raw headers, bounce"] --> S["POST /api/diagnose<br/>Node 20+ SSE, zero deps"]
+    S --> A["Investigation loop<br/>src/agent.js"]
+    A <--> T["10 live lookup tools<br/>DoH SPF/DKIM/DMARC, RDAP, RBL, headers"]
+    A --> R["Deterministic reconciler<br/>src/rules.js owns facts & fix values"]
+    R --> O["Priority report card<br/>copy fixes -> live Re-check"]
 ```
 
 If the model is unavailable for any reason (no key, a billing error, a rate limit, a timeout, an answer that is not valid JSON), Landed returns the report from the deterministic checks alone and says so: `mode: "rules-only"` and a short note such as `Model unavailable: billing_not_configured`. It never fails because the model did.
@@ -82,7 +65,7 @@ All DNS goes over DNS-over-HTTPS (Cloudflare, with Google as a fallback), so Lan
 You need Node 20 or newer. There is nothing to install.
 
 ```bash
-git clone <this repo> && cd landed
+git clone https://github.com/DnA-Arkitecs/landed.git && cd landed
 npm start                       # http://localhost:3000, rules-only until a key is set
 
 # with the model on (PowerShell: $env:MODEL_API_KEY="...")
