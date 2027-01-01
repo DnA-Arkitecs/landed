@@ -1,0 +1,26 @@
+# landed (v1.1.0)
+
+> Deterministic DNS-over-HTTPS SPF/DKIM/DMARC, MX/rDNS, blocklist, RDAP domain-age, and Microsoft/Google header authentication inspector + MCP server (Node 20+, zero runtime dependencies).
+
+## 1-Command Quickstart (No Clone Required)
+- Diagnose any live domain: `npx -y github:DnA-Arkitecs/landed stripe.com`
+- JSON output for CI / scripts: `npx -y github:DnA-Arkitecs/landed yourdomain.com --json --rules-only`
+- Start MCP stdio server: `npx -y github:DnA-Arkitecs/landed --mcp`
+
+## MCP Server Configuration (.cursor/mcp.json or claude_desktop_config.json)
+```json
+{
+  "mcpServers": {
+    "landed": {
+      "command": "npx",
+      "args": ["-y", "github:DnA-Arkitecs/landed", "--mcp"]
+    }
+  }
+}
+```
+
+## MCP Tools Exposed
+- `diagnose_domain({ domain, headers?, bounce?, selector?, rules_only? })` — Full SPF/DKIM/DMARC/MX/RBL/RDAP audit + exact DNS fixes.
+- `recheck_dns({ domain, checks?, ip?, selector? })` — Live DNS-over-HTTPS re-check after updating records.
+- `parse_email_headers({ headers, domain? })` — Extract SPF/DKIM/DMARC verdicts, Microsoft SCL/BCL/CAT scores, alignment, and sending IPv4.
+- `classify_smtp_bounce({ bounce })` — Classify 4xx/5xx SMTP bounces by root-cause side.

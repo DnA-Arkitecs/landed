@@ -3,9 +3,36 @@
 [![CI](https://github.com/DnA-Arkitecs/landed/actions/workflows/ci.yml/badge.svg)](https://github.com/DnA-Arkitecs/landed/actions/workflows/ci.yml)
 ![Node 20+](https://img.shields.io/badge/node-20%2B-334155)
 ![Zero Runtime Deps](https://img.shields.io/badge/runtime%20deps-0-14532D)
+![MCP Server](https://img.shields.io/badge/MCP-stdio%20server-14532D)
 ![License: MIT](https://img.shields.io/badge/license-MIT-334155)
 
-**Deterministic DNS, SPF/DKIM/DMARC, MX/rDNS, blocklist, and Microsoft/Google header authentication diagnostics—zero runtime dependencies.**
+**Deterministic DNS, SPF/DKIM/DMARC, MX/rDNS, blocklist, and Microsoft/Google header authentication diagnostics & MCP server—zero runtime dependencies.**
+
+![landed terminal diagnosis](assets/demo.svg)
+
+### Run in 3 Seconds (Zero Clone Required)
+
+```bash
+# Audit any live domain right now with Node 20+ (exit 1 on critical DNS errors):
+npx -y github:DnA-Arkitecs/landed github.com
+
+# Inspect raw junked headers or return machine-readable JSON:
+npx -y github:DnA-Arkitecs/landed yourdomain.com --headers headers.txt --json
+```
+
+### Add to Cursor, Claude Desktop, or Claude Code (`MCP` Server)
+
+```json
+{
+  "mcpServers": {
+    "landed": {
+      "command": "npx",
+      "args": ["-y", "github:DnA-Arkitecs/landed", "--mcp"]
+    }
+  }
+}
+```
+Exposes `diagnose_domain`, `recheck_dns`, `parse_email_headers`, and `classify_smtp_bounce` to any AI agent. Machine spec: [`llms.txt`](llms.txt).
 
 Paste a sending domain (and optionally raw headers from a junked email or bounce text). Landed runs live DNS-over-HTTPS and blocklist lookups, isolates root causes behind spam placement or bounces, and returns exact copy-paste DNS fixes in priority order. A built-in Re-check button re-reads live DNS after edits to confirm every fix passed.
 

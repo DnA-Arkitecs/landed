@@ -1,6 +1,6 @@
 {
   "name": "landed",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Deterministic DNS, SPF/DKIM/DMARC, MX/rDNS and Microsoft/Google header authentication diagnostics for transactional and enterprise mail infrastructure, with a zero-dependency rules fallback. Agent mode runs on Muse Spark (Meta Model API).",
   "main": "server.js",
   "bin": {
@@ -15,5 +15,15 @@
     "node": ">=20"
   },
   "license": "MIT",
-  "private": true
+  "private": false,
+  "keywords": [
+    "dmarc",
+    "spf",
+    "dkim",
+    "dns",
+    "email-deliverability",
+    "mcp",
+    "mcp-server",
+    "zero-dependencies"
+  ]
 }

@@ -13,17 +13,18 @@ const { sampleEnv } = require('./src/fixtures/samples');
 const { cleanDomainInput, isValidDomain } = require('./src/util');
 
 function usage(code) {
-  console.error('usage: node cli.js <domain> [--headers file] [--bounce file] [--selector name] [--json] [--rules-only]');
+  console.error('usage: landed <domain> [--headers file] [--bounce file] [--selector name] [--json] [--rules-only] | landed --mcp');
   process.exit(code);
 }
 
 function parseArgs(argv) {
-  const out = { json: false, rulesOnly: false };
+  const out = { json: false, rulesOnly: false, mcp: false };
   const rest = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--json') out.json = true;
     else if (a === '--rules-only') out.rulesOnly = true;
+    else if (a === '--mcp' || a === 'mcp') out.mcp = true;
     else if (a === '--headers' || a === '--bounce' || a === '--selector') out[a.slice(2)] = argv[++i];
     else if (a === '-h' || a === '--help') usage(0);
     else if (a.startsWith('--')) usage(2);
@@ -74,6 +75,11 @@ function printReport(r) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  if (args.mcp) {
+    const { serveMcpStdio } = require('./src/mcp');
+    await serveMcpStdio();
+    return;
+  }
   if (!args.domain) usage(2);
   const domain = cleanDomainInput(args.domain);
   if (!isValidDomain(domain)) {
