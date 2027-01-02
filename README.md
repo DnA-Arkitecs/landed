@@ -8,6 +8,8 @@
 
 **Deterministic DNS, SPF/DKIM/DMARC, MX/rDNS, blocklist, and Microsoft/Google header authentication diagnostics & MCP server—zero runtime dependencies.**
 
+**Interactive Browser Playground (zero install):** https://dna-arkitecs.github.io/landed/
+
 ![landed terminal diagnosis](assets/demo.svg)
 
 ### Run in 3 Seconds (Zero Clone Required)

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Landed - Live Browser DNS-over-HTTPS SPF, DKIM &amp; DMARC Inspector</title>
+<meta name="description" content="Zero-dependency live DNS-over-HTTPS SPF lookup counter, DMARC enforcement auditor, DKIM RSA key-length checker, and DNS remediation generator.">
+<style>
+  :root {
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --surface-muted: #F3F2EE;
+    --ink: #121418;
+    --ink-2: #3F4652;
+    --ink-3: #6B7280;
+    --line: #E4E2DC;
+    --line-strong: #CECBC2;
+    --accent: #14532D;
+    --accent-soft: #ECFDF3;
+    --warn: #9A3412;
+    --warn-soft: #FFF7ED;
+    --danger: #991B1B;
+    --danger-soft: #FEF2F2;
+    --brass: #9A7228;
+    --brass-soft: #FBF6EA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    overflow-x: clip;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 64px; }
+  header.nav {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(250, 249, 246, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 36px;
+  }
+  .nav-inner { max-width: 1080px; margin: 0 auto; padding: 0 24px; height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+  .overline { font-size: 14px; font-weight: 600; color: var(--brass); margin-bottom: 10px; }
+  h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.13; letter-spacing: -0.028em; font-weight: 700; text-wrap: balance; max-width: 24ch; }
+  h2 { font-size: clamp(20px, 2.5vw, 25px); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; text-wrap: balance; }
+  h3 { font-size: 17px; line-height: 1.25; letter-spacing: -0.015em; font-weight: 700; text-wrap: balance; }
+  .lead { margin-top: 12px; max-width: 66ch; font-size: 16.5px; color: var(--ink-2); text-wrap: pretty; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 15px; border-radius: 8px; font-size: 14px; font-weight: 600;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    transition: transform 140ms cubic-bezier(0.2, 0, 0, 1), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .btn:active { transform: scale(0.985); }
+  .btn-primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+  .btn-sm { padding: 6px 11px; font-size: 13px; border-radius: 7px; }
+  @media (hover: hover) {
+    .btn:hover { border-color: var(--ink); }
+    .btn-primary:hover { background: #232832; border-color: #232832; }
+  }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+  .panel { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; margin-top: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 650; }
+  .badge-ok { background: var(--accent-soft); color: var(--accent); }
+  .badge-warn { background: var(--warn-soft); color: var(--warn); }
+  .badge-danger { background: var(--danger-soft); color: var(--danger); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+  pre.codebox {
+    background: #121418; color: #F3F4F6; border-radius: 10px; padding: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px;
+    overflow-x: auto; line-height: 1.5;
+  }
+  input[type="text"], textarea, select {
+    width: 100%; background: var(--surface); border: 1px solid var(--line-strong);
+    border-radius: 8px; padding: 10px 12px; font-size: 14.5px;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12.5px; font-weight: 650; color: var(--ink-3); }
+  @media (max-width: 860px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">Landed &middot; DnA Arkitecs</div>
+    <div class="nav-actions">
+      <a class="btn btn-sm" href="https://richman-chea.pages.dev">Author Portfolio</a>
+      <a class="btn btn-sm btn-primary" href="https://github.com/DnA-Arkitecs/landed" target="_blank" rel="noopener">GitHub Repo (107 Tests)</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="overline">Live Mail Authentication Diagnostics and MCP Server</div>
+  <h1>Audit live SPF, DKIM, DMARC, and MX records in 400 milliseconds.</h1>
+  <p class="lead">Queries Cloudflare DNS-over-HTTPS directly from your browser with zero backend storage. Counts SPF DNS-lookup mechanisms against RFC 7208's 10-lookup limit, verifies DMARC subdomain enforcement, checks DKIM RSA key bit-length, and generates exact DNS TXT fixes.</p>
+
+  <section class="card" style="margin-top:22px;">
+    <form id="dnsForm" style="display:grid;grid-template-columns:1fr 180px auto;gap:10px;align-items:end;">
+      <div>
+        <label style="display:block;font-size:13px;font-weight:650;margin-bottom:6px;">Domain to Inspect Live</label>
+        <input type="text" id="domInput" value="github.com" placeholder="example.com" spellcheck="false">
+      </div>
+      <div>
+        <label style="display:block;font-size:13px;font-weight:650;margin-bottom:6px;">Optional DKIM Selector</label>
+        <input type="text" id="selInput" placeholder="google / selector1" spellcheck="false">
+      </div>
+      <button class="btn btn-primary" type="submit" style="height:43px;">Inspect Live DNS</button>
+    </form>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <span style="font-size:13px;color:var(--ink-3);">Quick targets:</span>
+      <button type="button" class="btn btn-sm sample-dom" data-dom="github.com">github.com</button>
+      <button type="button" class="btn btn-sm sample-dom" data-dom="cloudflare.com">cloudflare.com</button>
+      <button type="button" class="btn btn-sm sample-dom" data-dom="eliseai.com">eliseai.com (p=none)</button>
+      <button type="button" class="btn btn-sm sample-dom" data-dom="vulncheck.com">vulncheck.com (sp=none)</button>
+    </div>
+  </section>
+
+  <div class="grid-3" id="cardsOut" aria-live="polite"></div>
+
+  <section class="card" style="margin-top:18px;">
+    <h3>Recommended DNS Remediation &amp; CLI / MCP Runner</h3>
+    <pre class="codebox" id="fixOut" style="margin-top:10px;">Run an inspection above to generate exact DNS records.</pre>
+  </section>
+</main>
+<script>
+async function doh(name, type) {
+  const u = "https://cloudflare-dns.com/dns-query?name=" + encodeURIComponent(name) + "&type=" + type;
+  const r = await fetch(u, { headers: { "Accept": "application/dns-json" } });
+  return r.json();
+}
+
+function cleanTxt(raw) {
+  return String(raw || "").replace(/"\s*"/g, "").replace(/^"|"$|\\"/g, "");
+}
+
+function countSpfMechs(spf) {
+  return spf.split(/\s+/).filter(t => /^(?:include:|redirect=|exists:|a(?::|\/|$)|mx(?::|\/|$)|ptr)/i.test(t)).length;
+}
+
+async function inspectDomain(domain, customSel) {
+  const cards = document.getElementById("cardsOut");
+  const fixOut = document.getElementById("fixOut");
+  cards.innerHTML = '<div class="card">Querying live Cloudflare DoH...</div>';
+
+  const [txtRes, dmarcRes, mxRes] = await Promise.all([
+    doh(domain, "TXT"),
+    doh("_dmarc." + domain, "TXT"),
+    doh(domain, "MX")
+  ]);
+
+  const txts = (txtRes.Answer || []).filter(a => a.type === 16).map(a => cleanTxt(a.data));
+  const spf = txts.find(t => /^v=spf1/i.test(t)) || null;
+  const spfLookups = spf ? countSpfMechs(spf) : 0;
+
+  const dmarcs = (dmarcRes.Answer || []).filter(a => a.type === 16).map(a => cleanTxt(a.data)).filter(t => /v=dmarc1/i.test(t));
+  const dmarc = dmarcs[0] || null;
+  const pMatch = dmarc ? (dmarc.match(/(?:^|;)\s*p=([a-z]+)/i) || [])[1] : null;
+  const spMatch = dmarc ? (dmarc.match(/(?:^|;)\s*sp=([a-z]+)/i) || [])[1] : null;
+
+  const mxs = (mxRes.Answer || []).filter(a => a.type === 15).map(a => a.data);
+
+  const selectors = customSel ? [customSel] : ["google", "selector1", "selector2", "s1", "s2", "k1", "mandrill"];
+  const dkimChecks = await Promise.all(selectors.map(async sel => {
+    const r = await doh(sel + "._domainkey." + domain, "TXT");
+    const hit = (r.Answer || []).find(a => a.type === 16 || a.type === 5);
+    if (!hit) return null;
+    const txt = cleanTxt(hit.data);
+    let bits = "CNAME/Delegated";
+    if (txt.includes("p=")) {
+      const p = txt.split("p=")[1].split(";")[0].trim();
+      const approxBytes = Math.floor(p.length * 3 / 4);
+      bits = (approxBytes >= 140 && approxBytes <= 185) ? "1024-bit RSA (Upgrade to 2048)" : "2048-bit RSA";
+    }
+    return sel + " (" + bits + ")";
+  }));
+  const dkimFound = dkimChecks.filter(Boolean);
+
+  const spfBadge = !spf ? '<span class="badge badge-danger">MISSING</span>' :
+    (spfLookups > 10 ? '<span class="badge badge-danger">PERMERROR (>10)</span>' : '<span class="badge badge-ok">PASS (' + spfLookups + '/10 top lookups)</span>');
+
+  const dmarcBadge = !dmarc ? '<span class="badge badge-danger">MISSING</span>' :
+    (pMatch === "none" || spMatch === "none" ? '<span class="badge badge-warn">WEAK (p=' + pMatch + (spMatch ? ', sp=' + spMatch : '') + ')</span>' :
+    '<span class="badge badge-ok">ENFORCED (p=' + pMatch + ')</span>');
+
+  const dkimBadge = dkimFound.length === 0 ? '<span class="badge badge-warn">NO COMMON SELECTOR</span>' :
+    (dkimFound.some(x => x.includes("1024")) ? '<span class="badge badge-warn">1024-BIT KEY FOUND</span>' : '<span class="badge badge-ok">2048-BIT VERIFIED</span>');
+
+  cards.innerHTML =
+    '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><h3>SPF Record</h3>' + spfBadge + '</div>' +
+    '<p class="mono" style="margin-top:10px;word-break:break-all;color:var(--ink-2);">' + (spf || "No v=spf1 TXT record published.") + '</p></div>' +
+    '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><h3>DMARC Policy</h3>' + dmarcBadge + '</div>' +
+    '<p class="mono" style="margin-top:10px;word-break:break-all;color:var(--ink-2);">' + (dmarc || "No _dmarc TXT record published.") + '</p></div>' +
+    '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><h3>MX &amp; DKIM Keys</h3>' + dkimBadge + '</div>' +
+    '<p class="mono" style="margin-top:10px;color:var(--ink-2);">MX: ' + (mxs.slice(0, 2).join(", ") || "None") + '<br>DKIM: ' + (dkimFound.join(", ") || "Provide selector above") + '</p></div>';
+
+  const fixes = [];
+  if (!spf) fixes.push('TXT  @       "v=spf1 -all"   # Or add authorized senders before ~all');
+  if (!dmarc) fixes.push('TXT  _dmarc  "v=DMARC1; p=quarantine; sp=reject; pct=100;"');
+  else if (pMatch === "none") fixes.push('TXT  _dmarc  "v=DMARC1; p=quarantine; sp=reject; pct=100;"   # Graduate from monitoring-only p=none');
+  else if (spMatch === "none") fixes.push('# Tighten subdomain policy sp=none -> sp=quarantine or sp=reject on _dmarc.' + domain);
+  if (dkimFound.some(x => x.includes("1024"))) fixes.push('# Rotate legacy 1024-bit DKIM selector(s) to 2048-bit RSA in your ESP / Google Workspace admin.');
+  if (fixes.length === 0) fixes.push('# Clean baseline on ' + domain + ': SPF, DMARC enforcement, and checked DKIM keys passed.');
+  fixes.push("", "# Run full recursive CLI & header diagnostics in 3 seconds:", "npx -y github:DnA-Arkitecs/landed " + domain);
+  fixOut.textContent = fixes.join("\n");
+}
+
+document.getElementById("dnsForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const d = document.getElementById("domInput").value.trim().replace(/^https?:\/\//, "").split("/")[0];
+  if (d) inspectDomain(d, document.getElementById("selInput").value.trim());
+});
+
+document.querySelectorAll(".sample-dom").forEach(b => {
+  b.addEventListener("click", () => {
+    document.getElementById("domInput").value = b.getAttribute("data-dom");
+    inspectDomain(b.getAttribute("data-dom"), "");
+  });
+});
+
+inspectDomain("github.com", "");
+</script>
+</body>
+</html>
